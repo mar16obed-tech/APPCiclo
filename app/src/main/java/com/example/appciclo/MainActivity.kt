@@ -1,44 +1,39 @@
+
 package com.example.appciclo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.appciclo.ui.theme.APPCicloTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.appciclo.ui.theme.APPCicloTheme
 
 class MainActivity : ComponentActivity() {
+
     private val TAG = "CicloVida"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         android.util.Log.d(TAG, "onCreate: Activity creada")
+
         enableEdgeToEdge()
+
         setContent {
-
-            setContent {
-                APPCicloTheme {
-                    RegistroIncidenciasScreen()
-                }
+            APPCicloTheme {
+                RegistroIncidenciasScreen()
             }
-
-
-
-
         }
     }
+
     override fun onStart() {
         super.onStart()
         android.util.Log.d(TAG, "onStart: Activity visible")
@@ -65,29 +60,40 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-
 @Composable
 fun RegistroIncidenciasScreen(
     vm: IncidenciaViewModel = viewModel()
 ) {
+    val incidencias by vm.incidencias.collectAsState(initial = emptyList())
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
         Text("Registro de incidencias")
 
         OutlinedTextField(
             value = vm.titulo,
             onValueChange = vm::actualizarTitulo,
-            label = { Text("Título de incidencia") }
+            label = { Text("Título de incidencia") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = vm.descripcion,
+            onValueChange = vm::actualizarDescripcion,
+            label = { Text("Descripción de incidencia") },
+            modifier = Modifier.fillMaxWidth()
         )
 
         Text("Selecciona la prioridad")
 
-        Row {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Button(onClick = {
                 vm.actualizarPrioridad("Alta")
             }) {
@@ -109,6 +115,34 @@ fun RegistroIncidenciasScreen(
 
         Text("Título: ${vm.titulo}")
         Text("Prioridad: ${vm.prioridad}")
+
+        Button(
+            onClick = {
+                vm.guardarIncidencia()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = vm.titulo.isNotBlank() && vm.descripcion.isNotBlank()
+        ) {
+            Text("Guardar incidencia")
+        }
+
+        Divider()
+
+        Text("Incidencias registradas")
+
+        incidencias.forEach { incidencia ->
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Text("Título: ${incidencia.titulo}")
+                    Text("Descripción: ${incidencia.descripcion}")
+                    Text("Prioridad: ${incidencia.prioridad}")
+                }
+            }
+        }
     }
 }
 
@@ -117,6 +151,5 @@ fun RegistroIncidenciasScreen(
 fun GreetingPreview() {
     APPCicloTheme {
         RegistroIncidenciasScreen()
-        GreetingPreview()
     }
 }
